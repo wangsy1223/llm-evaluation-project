@@ -1,0 +1,23 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+*.egg-info/
+
+# Data / secrets (uncomment if needed)
+# raw_sensitive.csv
+# .env
+# api_keys.txt
+
+# Temp
+*.tmp
+*.log
