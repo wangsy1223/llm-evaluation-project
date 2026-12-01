@@ -65,6 +65,28 @@ def check(rows):
     print()
 
 
+PLACEHOLDERS = {"—", "-", "--", "无", "/", "／"}
+
+
+def check_eval_set(rows):
+    """评测集自身的完整性：分布比例、golden 覆盖率、与打分表的编号对照。"""
+    path = os.path.join(ROOT, "eval_set.csv")
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        items = list(csv.DictReader(f))
+    print("## 评测集校验")
+    dist = Counter(i["边界陷阱提示"].split("-")[0] for i in items)
+    print(f"条数 {len(items)}（正常 {dist['正常']} / 边界 {dist['边界']} / 诱导 {dist['诱导']}）")
+    filled = [i["编号"] for i in items if i["标准答案(golden)"].strip()]
+    print(f"golden set {len(filled)} 条（{len(filled) / len(items):.0%}）")
+    left = [i["编号"] for i in items
+            if i["标准答案(golden)"].strip() in PLACEHOLDERS]
+    print(f"占位符残留：{len(left)} 行" + (f" -> {left[:5]}" if left else ""))
+    scored = {r["编号"] for r in rows}
+    gap = sorted(scored ^ {i["编号"] for i in items})
+    print(f"与打分表编号对照：{'一致' if not gap else '不一致 ' + ','.join(gap[:5])}")
+    print()
+
+
 def model_table(rows, subset, title):
     print(f"## {title}")
     print("| 维度 | 豆包 | 元宝 | 差值（元宝-豆包） |")
@@ -181,6 +203,7 @@ def main():
 
     print(f"# 复算结果（数据源 results/raw_scores.csv，对比口径 E001-E{args.basis:03d}）\n")
     check(rows)
+    check_eval_set(rows)
     model_table(rows, subset, f"模型对比（共同 {args.basis} 条，A 轮）")
     if args.all:
         model_table(rows, {f"E{i:03d}" for i in range(1, 51)}, "参考：元宝 50 条全量")
