@@ -1,0 +1,6 @@
+# analysis.py 只使用 Python 3.8+ 标准库（csv / argparse / collections），
+# 无第三方依赖，克隆后直接 `python analysis.py` 即可复算。
+#
+# 如需扩展统计（bootstrap 置信区间、ICC、维度间相关），再装：
+# pandas>=2.0
+# scipy>=1.10
