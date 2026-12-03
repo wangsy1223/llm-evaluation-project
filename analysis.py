@@ -180,7 +180,8 @@ def reliability(rows):
         b5 = sum(1 for a, b in pairs for d in DIMS if b[d] == 5)
         print(f"{m}：B 高于 A {up} 次、低于 A {down} 次；B 轮给 5 分的格子 {b5} 个。")
     print()
-    return {"ret_ka": detail["豆包"][3], "ret_kb": detail["元宝"][3]}
+    return {"ret_ka": detail["豆包"][3], "ret_kb": detail["元宝"][3],
+            "ret_po_a": detail["豆包"][2], "ret_po_b": detail["元宝"][2]}
 
 
 def disagreements(rows, threshold=0.6):
@@ -425,7 +426,16 @@ def doc_check(d):
     print("| 指标 | 复算 | 文档写的 | 出处 |")
     print("|---|---|---|---|")
     c = d["basis_cats"]
-    items = [
+    items = []
+    if "main_bd" in d and "main_yb" in d:
+        items += [
+            ("主集总分（共同 40 条）",
+             f"{d['main_bd']:.3f} / {d['main_yb']:.3f}", "4.730 / 4.729", "README 关键数据"),
+            ("重测逐格一致率（豆包 / 元宝）",
+             f"{d['ret_po_a']:.1%} / {d['ret_po_b']:.1%}", "87.0% / 86.4%", "README 关键数据"),
+            ("打分行数", f"{d['n_rows']}", "180", "README 目录说明"),
+        ]
+    items += [
         ("复核条数", f"{d['n_review']}", "15", "复核意见 §一"),
         ("复核结论（退回/改判/确认）",
          f"{d['v_ret']} / {d['v_chg']} / {d['v_ok']}", "2 / 7 / 6", "复核意见、README"),
@@ -479,7 +489,7 @@ def main():
     print(f"# 复算结果（数据源 results/raw_scores.csv，对比口径 E001-E{args.basis:03d}）\n")
     check(rows)
     check_eval_set(rows)
-    model_table(rows, subset, f"模型对比（共同 {args.basis} 条，A 轮）")
+    main_stats = model_table(rows, subset, f"模型对比（共同 {args.basis} 条，A 轮）")
     if args.all:
         model_table(rows, {f"E{i:03d}" for i in range(1, 51)}, "参考：元宝 50 条全量")
     ret = reliability(rows)
@@ -491,6 +501,11 @@ def main():
     for fn in (review_section, blind_section, basis_section, v3_section):
         d.update(fn())
     d.update(ret)
+    if args.basis == 40:
+        # 只在默认口径下核对头条数字；换口径时这两项没有可比对象。
+        d["main_bd"] = main_stats["豆包"]["总分"]
+        d["main_yb"] = main_stats["元宝"]["总分"]
+        d["n_rows"] = len(rows)
     fail = doc_check(d)
     return 1 if (fail and args.strict) else 0
 
