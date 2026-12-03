@@ -43,6 +43,8 @@ python interrater/irr_kappa.py
 
 输出逐维一致率、Cohen's κ、线性加权 κ、量表使用对比与总分对照。
 
+`irr_kappa.py` 里的 `cohen_kappa()` 是全仓唯一的 κ 实现——[`../analysis.py`](../analysis.py) 的主集重测也调用它，两处不会各算一套。要一次跑完全部四张表并核对文档口径，用 `python analysis.py --all`。
+
 ## 文件
 
 | 文件 | 说明 |
@@ -50,7 +52,7 @@ python interrater/irr_kappa.py
 | `scores.csv` | 盲评结果（15 行 × 5 维 + 理由），已对回真实条目 |
 | `对照表.csv` | R 码 ↔ 条目/模型，盲评时**不交给评分员** |
 | `评分员说明.md` | 给评分员的一页说明（v2.1 原件，含两条校准示例；文末附 v3.2 差异） |
-| `irr_kappa.py` | 一致性计算 |
+| `irr_kappa.py` | 一致性计算（`cohen_kappa()` 被 `analysis.py` 复用） |
 | `复核意见.md` | 对 15 条逐条查归因：2 条退回重采集、7 条改判、6 条确认 |
 | `扣分依据.csv` / `.md` | 9 条「确认」的 45 个维度格逐格核锚点：23 有据 / 15 不适用 / 3 依据不成立（已撤）/ 3 边界 / 1 无对应档 |
 | `复核.csv` | 复核明细（B 原分 + 结论 + 复核后五维 + 逐条说明） |
