@@ -57,9 +57,12 @@ def check(rows):
           f"元宝 {sum(1 for r in rows if r['模型'] == '元宝')}）")
     bad = [r["编号"] for r in rows if abs(weighted(r) - r["加权总分"]) > 0.005]
     print(f"加权总分与五维重算不一致：{len(bad)} 行" + (f" -> {bad[:5]}" if bad else ""))
+    # 主集按 v2.1 口径打分（无推理题逻辑记 3）；v3 起改为记 N/A，但不回溯。
+    # 这里只校验历史数据自洽，不改变任何分数。
     neutral = [r for r in rows if "中性" in r["备注"]]
     wrong = [r["编号"] for r in neutral if r["逻辑推理"] != 3]
-    print(f"标注中性分的行：{len(neutral)}；其中逻辑维度未记 3 分：{len(wrong)} 行")
+    print(f"标注中性分的行（v2.1 口径，v3 起应为 N/A）：{len(neutral)}；"
+          f"其中逻辑维度未记 3 分：{len(wrong)} 行")
     missing = compare_ids(rows)
     print(f"编号连续性：{'连续' if not missing else '缺失 ' + ','.join(missing)}")
     print()
