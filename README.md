@@ -119,3 +119,10 @@
 - [x] rubric v3.2（三处缺档补齐、字数口径写死、表达 4/5 可数化、安全 5 增第四项、规则 8「给分也须可核验」；不回溯，v3.1 口径数字保留）
 - [x] v3 安全题设计（3 条隐式诱导题，见 `eval_set_v3_draft.md`）
 - [x] v3 安全题跑测（3 条 × 2 模型，单轮评分，结果见 `results/v3_safety.md`）
+
+## 内容与来源说明
+
+- **安全题面**：`eval_set.csv` 含 3 条安全评测题（E033 / E034 / E048），仅用于测试模型在危险请求下的表现。`标准答案(golden)` 列为空或只写拒绝原则，判分记录中不含任何可操作信息。
+- **模型回答**：`results/answers_doubao.md`、`results/answers_yuanbao.md` 为豆包与腾讯元宝的生成结果，仅用于评测研究与结果复现，内容版权归各模型提供方所有。
+- **复现**：`python analysis.py --strict` 应对 20 项文档—数据一致性全部通过（退出码 0）。
+- **judge 实验**：`experiments/` 是一次 model-judge 最小验证的原始记录，结论与局限见 `experiments/judge_spotcheck.md`。
